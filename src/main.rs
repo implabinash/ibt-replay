@@ -4,7 +4,7 @@ mod ws;
 use anyhow::Result;
 use clap::Parser;
 
-use parser::read_tickrate;
+use parser::read_u32;
 use ws::config_ws;
 
 #[derive(Parser, Debug)]
@@ -23,8 +23,18 @@ struct Cli {
 async fn main() -> Result<()> {
     let args: Cli = Cli::parse();
 
-    println!("{:?}", read_tickrate()?);
+    let tick_rate = read_u32(&args.file, 8)?;
+    let num_channels = read_u32(&args.file, 24)?;
+    let channel_offset = read_u32(&args.file, 28)?;
+    let single_sample_size = read_u32(&args.file, 36)?;
+    let sample_offset = read_u32(&args.file, 52)?;
 
-    config_ws(args).await?;
+    println!("Tick rate: {}", tick_rate);
+    println!("No. of channels: {}", num_channels);
+    println!("Where channels start: {}", channel_offset);
+    println!("Size of each sample: {}", single_sample_size);
+    println!("Where samples start: {}", sample_offset);
+
+    // config_ws(args).await?;
     Ok(())
 }
