@@ -1,5 +1,5 @@
-use serde::Serialize;
 use anyhow::Result;
+use serde::Serialize;
 
 use crate::Channel;
 

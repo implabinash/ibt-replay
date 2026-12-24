@@ -59,8 +59,43 @@ impl Header {
 }
 
 #[derive(Debug, Clone)]
+enum DataType {
+    Char,
+    Bool,
+    Int,
+    BitField,
+    Float,
+    Double,
+}
+
+impl DataType {
+    fn get_type(d_type: u32) -> Option<Self> {
+        match d_type {
+            0 => Some(Self::Char),
+            1 => Some(Self::Bool),
+            2 => Some(Self::Int),
+            3 => Some(Self::BitField),
+            4 => Some(Self::Float),
+            5 => Some(Self::Double),
+            _ => None,
+        }
+    }
+
+    fn get_size(&self) -> u8 {
+        match self {
+            Self::Char => 1,
+            Self::Bool => 1,
+            Self::Int => 4,
+            Self::BitField => 4,
+            Self::Float => 4,
+            Self::Double => 8,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
 pub struct Channel {
-    pub c_type: u32,
+    pub d_type: DataType,
     pub offset: u32,
     pub count: u32,
     pub name: String,
@@ -70,7 +105,7 @@ pub struct Channel {
 
 impl Channel {
     pub fn new(buffer: &[u8]) -> Self {
-        let c_type = buf_to_u32(&buffer[..C_TYPE_BUF.1]);
+        let d_type = DataType::get_type(buf_to_u32(&buffer[..C_TYPE_BUF.1])).expect("Invalid data type");
         let offset = buf_to_u32(&buffer[OFFSET_BUF.0..OFFSET_BUF.1]);
         let count = buf_to_u32(&buffer[COUNT_BUF.0..COUNT_BUF.1]);
         let name = buf_to_string(&buffer[NAME_BUF.0..NAME_BUF.1]);
@@ -78,7 +113,7 @@ impl Channel {
         let unit = buf_to_string(&buffer[UNIT_BUF.0..UNIT_BUF.1]);
 
         Self {
-            c_type,
+            d_type,
             offset,
             count,
             name,

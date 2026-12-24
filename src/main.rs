@@ -42,8 +42,9 @@ async fn main() -> Result<()> {
         .collect();
 
     let hello = Message::hello(header.tick_rate, &req_channels);
-    println!("{:?}", hello.to_string()?);
 
-    // config_ws(args).await?;
+    println!("{:#?}", req_channels);
+
+    config_ws(args, hello.to_string()?).await?;
     Ok(())
 }
