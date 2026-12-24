@@ -1,4 +1,5 @@
 mod consts;
+mod message;
 mod parser;
 mod ws;
 
@@ -6,6 +7,7 @@ use anyhow::Result;
 use clap::Parser;
 
 use consts::*;
+use message::Message;
 use parser::{Channel, Header, RequiredBuffer};
 use ws::config_ws;
 
@@ -33,11 +35,14 @@ async fn main() -> Result<()> {
         .map(Channel::new)
         .collect();
 
-    let lat_accel: Vec<&Channel> = channels.iter().filter(|c| c.name == "LatAccel").collect();
-    println!("{:?}", lat_accel);
+    let req_channels: Vec<Channel> = channels
+        .iter()
+        .filter(|c| REQ_CHANNELS.contains(&c.name.as_str()))
+        .cloned()
+        .collect();
 
-    println!("{:?}", header);
-    println!("{:?}", channels.len());
+    let hello = Message::hello(header.tick_rate, &req_channels);
+    println!("{:?}", hello.to_string()?);
 
     // config_ws(args).await?;
     Ok(())

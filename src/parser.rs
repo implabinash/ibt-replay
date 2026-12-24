@@ -58,7 +58,7 @@ impl Header {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Channel {
     pub c_type: u32,
     pub offset: u32,

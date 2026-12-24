@@ -21,4 +21,18 @@ pub const OFFSET_BUF: (usize, usize) = (4, 8);
 pub const COUNT_BUF: (usize, usize) = (8, 12);
 pub const NAME_BUF: (usize, usize) = (16, 48);
 pub const DESC_BUF: (usize, usize) = (48, 112);
-pub const UNIT_BUF: (usize, usize) = (112, 114);
+pub const UNIT_BUF: (usize, usize) = (112, 144);
+
+pub const REQ_CHANNELS: [&str; 11] = [
+    "SessionTime",
+    "Lap",
+    "LapDistPct",
+    "Speed",
+    "Throttle",
+    "Brake",
+    "SteeringWheelAngle",
+    "Gear",
+    "RPM",
+    "LatAccel",
+    "LongAccel",
+];
