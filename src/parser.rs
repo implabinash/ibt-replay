@@ -3,6 +3,8 @@ use std::io::{Read, Seek, SeekFrom};
 
 use anyhow::Result;
 
+use crate::consts::*;
+
 pub struct RequiredBuffer {
     header_buf: Vec<u8>,
     channel_buf: Vec<u8>,
@@ -11,12 +13,12 @@ pub struct RequiredBuffer {
 impl RequiredBuffer {
     pub fn new(path: &str) -> Result<Self> {
         let mut file = File::open(path)?;
-        let mut buffer = [0u8; 39_888];
+        let mut buffer = [0u8; REQ_BUF_SIZE];
         file.read_exact(&mut buffer)?;
 
         Ok(Self {
-            header_buf: buffer[..112].to_vec(),
-            channel_buf: buffer[144..].to_vec(),
+            header_buf: buffer[..HEADER_BUF_END].to_vec(),
+            channel_buf: buffer[CHANNEL_BUF_OFFSET..].to_vec(),
         })
     }
 
@@ -40,11 +42,11 @@ pub struct Header {
 
 impl Header {
     pub fn new(buffer: &[u8]) -> Self {
-        let tick_rate = buf_to_u32(&buffer[8..12]);
-        let num_channels = buf_to_u32(&buffer[24..28]);
-        let channel_offset = buf_to_u32(&buffer[28..32]);
-        let single_sample_size = buf_to_u32(&buffer[36..40]);
-        let sample_offset = buf_to_u32(&buffer[52..56]);
+        let tick_rate = buf_to_u32(&buffer[TICK_RATE_BUF.0..TICK_RATE_BUF.1]);
+        let num_channels = buf_to_u32(&buffer[NUM_CHANNELS_BUF.0..NUM_CHANNELS_BUF.1]);
+        let channel_offset = buf_to_u32(&buffer[CHANNEL_OFFSET_BUF.0..CHANNEL_OFFSET_BUF.1]);
+        let single_sample_size = buf_to_u32(&buffer[SAMPLE_SIZE_BUF.0..SAMPLE_SIZE_BUF.1]);
+        let sample_offset = buf_to_u32(&buffer[SAMPLE_OFFSET_BUF.0..SAMPLE_OFFSET_BUF.1]);
 
         Self {
             tick_rate,
@@ -58,22 +60,22 @@ impl Header {
 
 #[derive(Debug)]
 pub struct Channel {
-    c_type: u32,
-    offset: u32,
-    count: u32,
-    name: String,
-    desc: String,
-    unit: String,
+    pub c_type: u32,
+    pub offset: u32,
+    pub count: u32,
+    pub name: String,
+    pub desc: String,
+    pub unit: String,
 }
 
 impl Channel {
     pub fn new(buffer: &[u8]) -> Self {
-        let c_type = buf_to_u32(&buffer[..4]);
-        let offset = buf_to_u32(&buffer[4..8]);
-        let count = buf_to_u32(&buffer[8..12]);
-        let name = buf_to_string(&buffer[16..48]);
-        let desc = buf_to_string(&buffer[48..112]);
-        let unit = buf_to_string(&buffer[112..144]);
+        let c_type = buf_to_u32(&buffer[..C_TYPE_BUF.1]);
+        let offset = buf_to_u32(&buffer[OFFSET_BUF.0..OFFSET_BUF.1]);
+        let count = buf_to_u32(&buffer[COUNT_BUF.0..COUNT_BUF.1]);
+        let name = buf_to_string(&buffer[NAME_BUF.0..NAME_BUF.1]);
+        let desc = buf_to_string(&buffer[DESC_BUF.0..DESC_BUF.1]);
+        let unit = buf_to_string(&buffer[UNIT_BUF.0..UNIT_BUF.1]);
 
         Self {
             c_type,
