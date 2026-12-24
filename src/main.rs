@@ -8,7 +8,7 @@ use clap::Parser;
 
 use consts::*;
 use message::Message;
-use parser::{Channel, Header, RequiredBuffer};
+use parser::{Channel, Header, Frame, RequiredBuffer};
 use ws::config_ws;
 
 #[derive(Parser, Debug)]
@@ -29,10 +29,26 @@ async fn main() -> Result<()> {
 
     let req_buf = RequiredBuffer::new(&args.file)?;
     let header = Header::new(&req_buf.header());
-    let mut channels: Vec<Channel> = req_buf
+    let channels: Vec<Channel> = req_buf
         .channel()
         .chunks_exact(CHANNEL_SIZE)
         .map(Channel::new)
+        .collect();
+
+    let session_ch = channels
+        .iter()
+        .find(|c| c.name == "SessionTime").expect("Don't have a session time channel");
+    let speed_ch = channels
+        .iter()
+        .find(|c| c.name == "Speed").expect("Don't have a speed channel");
+    let brake_ch = channels
+        .iter()
+        .find(|c| c.name == "Brake").expect("Don't have a brake channel");
+
+    let samples: Vec<Frame> = req_buf
+        .samples()
+        .chunks_exact(SAMPLE_SIZE)
+        .map(|buf| Frame::new(1, buf, session_ch, speed_ch, brake_ch))
         .collect();
 
     let req_channels: Vec<Channel> = channels
@@ -43,8 +59,6 @@ async fn main() -> Result<()> {
 
     let hello = Message::hello(header.tick_rate, &req_channels);
 
-    println!("{:#?}", req_channels);
-
-    config_ws(args, hello.to_string()?).await?;
+    config_ws(args, hello.to_json()?).await?;
     Ok(())
 }

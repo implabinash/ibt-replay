@@ -8,17 +8,24 @@ use crate::consts::*;
 pub struct RequiredBuffer {
     header_buf: Vec<u8>,
     channel_buf: Vec<u8>,
+    samples_buf: Vec<u8>,
 }
 
 impl RequiredBuffer {
     pub fn new(path: &str) -> Result<Self> {
         let mut file = File::open(path)?;
-        let mut buffer = [0u8; REQ_BUF_SIZE];
-        file.read_exact(&mut buffer)?;
+
+        let mut head_ch_buffer = [0u8; REQ_BUF_SIZE];
+        file.read_exact(&mut head_ch_buffer)?;
+
+        let mut samples_buf = Vec::<u8>::new();
+        file.seek(SeekFrom::Start(SAMPLE_OFFSET))?;
+        file.read_to_end(&mut samples_buf)?;
 
         Ok(Self {
-            header_buf: buffer[..HEADER_BUF_END].to_vec(),
-            channel_buf: buffer[CHANNEL_BUF_OFFSET..].to_vec(),
+            header_buf: head_ch_buffer[..HEADER_BUF_END].to_vec(),
+            channel_buf: head_ch_buffer[CHANNEL_BUF_OFFSET..].to_vec(),
+            samples_buf
         })
     }
 
@@ -28,6 +35,10 @@ impl RequiredBuffer {
 
     pub fn channel(&self) -> &[u8] {
         &self.channel_buf
+    }
+    
+    pub fn samples(&self) -> &[u8] {
+        &self.samples_buf
     }
 }
 
@@ -81,13 +92,10 @@ impl DataType {
         }
     }
 
-    fn get_size(&self) -> u8 {
+    fn get_size(&self) -> usize {
         match self {
-            Self::Char => 1,
-            Self::Bool => 1,
-            Self::Int => 4,
-            Self::BitField => 4,
-            Self::Float => 4,
+            Self::Char | Self::Bool => 1,
+            Self::Int | Self::BitField | Self::Float => 4,
             Self::Double => 8,
         }
     }
@@ -95,8 +103,8 @@ impl DataType {
 
 #[derive(Debug, Clone)]
 pub struct Channel {
-    pub d_type: DataType,
-    pub offset: u32,
+    pub d_type: u32,
+    pub offset: usize,
     pub count: u32,
     pub name: String,
     pub desc: String,
@@ -105,8 +113,8 @@ pub struct Channel {
 
 impl Channel {
     pub fn new(buffer: &[u8]) -> Self {
-        let d_type = DataType::get_type(buf_to_u32(&buffer[..C_TYPE_BUF.1])).expect("Invalid data type");
-        let offset = buf_to_u32(&buffer[OFFSET_BUF.0..OFFSET_BUF.1]);
+        let d_type = buf_to_u32(&buffer[..C_TYPE_BUF.1]);
+        let offset = buf_to_u32(&buffer[OFFSET_BUF.0..OFFSET_BUF.1]) as usize;
         let count = buf_to_u32(&buffer[COUNT_BUF.0..COUNT_BUF.1]);
         let name = buf_to_string(&buffer[NAME_BUF.0..NAME_BUF.1]);
         let desc = buf_to_string(&buffer[DESC_BUF.0..DESC_BUF.1]);
@@ -121,10 +129,51 @@ impl Channel {
             unit,
         }
     }
+
+    pub fn get_size(&self) -> usize {
+        DataType::get_type(self.d_type)
+            .expect("Invalid data type")
+            .get_size()
+    }
+}
+
+#[derive(Debug)]
+pub struct Frame {
+    seq: u32,
+    t: f64,
+    speed: f32,
+    brake: f32,
+}
+
+impl Frame {
+    pub fn new(seq: u32, buffer: &[u8], session: &Channel, speed: &Channel, brake: &Channel) -> Self {
+        let session_size = session.get_size();
+        let speed_size = speed.get_size();
+        let brake_size = brake.get_size();
+
+        let t = buf_to_f64(&buffer[session.offset..session.offset + session_size]);
+        let speed = buf_to_f32(&buffer[speed.offset..speed.offset + speed_size]);
+        let brake = buf_to_f32(&buffer[brake.offset..brake.offset + brake_size]);
+
+        Self {
+            seq,
+            t,
+            speed,
+            brake,
+        }
+    }
 }
 
 fn buf_to_u32(buffer: &[u8]) -> u32 {
     u32::from_le_bytes(buffer.try_into().expect("slice must be 4 bytes"))
+}
+
+fn buf_to_f32(buffer: &[u8]) -> f32 {
+    f32::from_le_bytes(buffer.try_into().expect("slice must be 4 bytes"))
+}
+
+fn buf_to_f64(buffer: &[u8]) -> f64 {
+    f64::from_le_bytes(buffer.try_into().expect("slice must be 8 bytes"))
 }
 
 fn buf_to_string(buffer: &[u8]) -> String {

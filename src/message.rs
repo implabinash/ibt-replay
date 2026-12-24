@@ -25,6 +25,7 @@ pub enum Message {
         tick_rate: u32,
         channels_info: Vec<ChannelInfo>,
     },
+    End,
 }
 
 impl Message {
@@ -35,7 +36,11 @@ impl Message {
         }
     }
 
-    pub fn to_string(&self) -> Result<String> {
+    pub fn end() -> Self {
+        Self::End
+    }
+
+    pub fn to_json(&self) -> Result<String> {
         Ok(serde_json::to_string(self)?)
     }
 }
