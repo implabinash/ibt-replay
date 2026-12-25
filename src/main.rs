@@ -10,7 +10,7 @@ use clap::Parser;
 
 use consts::*;
 use message::Msg;
-use parser::{Channel, Frame, Header, RequiredBuffer};
+use parser::{Channel, Header, Sample};
 use ws::config_ws;
 
 #[derive(Parser, Debug)]
@@ -29,13 +29,12 @@ struct Cli {
 async fn main() -> Result<()> {
     let args: Cli = Cli::parse();
 
-    let req_buf = RequiredBuffer::new(&args.file)?;
-    let header = Header::new(&req_buf.header());
-    let channels: Vec<Channel> = req_buf
-        .channel()
-        .chunks_exact(CHANNEL_SIZE)
-        .map(Channel::new)
-        .collect();
+    let header = Header::get_header(&args.file)?;
+    let channels: Vec<Channel> = Channel::get_channels(
+        &args.file,
+        header.channel_offset as u64,
+        header.num_channels as usize,
+    )?;
 
     let session_ch = channels
         .iter()
@@ -50,11 +49,14 @@ async fn main() -> Result<()> {
         .find(|c| c.name == "Brake")
         .expect("Don't have a brake channel");
 
-    let mut samples: Vec<Frame> = req_buf
-        .samples()
-        .chunks_exact(SAMPLE_SIZE)
-        .map(|buf| Frame::new(buf, session_ch, speed_ch, brake_ch))
-        .collect();
+    let mut samples: Vec<Sample> = Sample::get_samples(
+        &args.file,
+        header.sample_offset as u64,
+        header.sample_size as usize,
+        &session_ch,
+        &speed_ch,
+        &brake_ch,
+    )?;
 
     let t_0 = samples[0].t;
 

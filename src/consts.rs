@@ -1,12 +1,8 @@
 pub const DEFAULT_PORT: u32 = 9000;
 pub const DEFAULT_SPEED: f64 = 1.0;
 
-pub const REQ_BUF_SIZE: usize = 39_888;
-pub const HEADER_BUF_END: usize = 112;
-pub const CHANNEL_BUF_OFFSET: usize = 144;
+pub const HEADER_SIZE: usize = 112;
 pub const CHANNEL_SIZE: usize = 144;
-pub const SAMPLE_OFFSET: u64 = 50_967;
-pub const SAMPLE_SIZE: usize = 1063;
 
 // (buf_start, buf_end)
 

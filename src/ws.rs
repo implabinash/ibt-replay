@@ -18,12 +18,12 @@ use tokio_tungstenite::{
 };
 
 use crate::Cli;
-use crate::Frame;
 use crate::Msg;
+use crate::Sample;
 
 const MAX_CLIENT: u8 = 10;
 
-pub async fn config_ws(args: Cli, msg: String, samples: Vec<Frame>) -> Result<()> {
+pub async fn config_ws(args: Cli, msg: String, samples: Vec<Sample>) -> Result<()> {
     let addr = format!("127.0.0.1:{}", args.port);
     let listener = TcpListener::bind(&addr).await?;
     let limit = Arc::new(Semaphore::new(MAX_CLIENT.into()));
@@ -61,7 +61,7 @@ pub async fn config_ws(args: Cli, msg: String, samples: Vec<Frame>) -> Result<()
     }
 }
 
-async fn handle_client(stream: TcpStream, msg: String, samples: Vec<Frame>) -> Result<()> {
+async fn handle_client(stream: TcpStream, msg: String, samples: Vec<Sample>) -> Result<()> {
     stream.set_nodelay(true)?;
 
     let mut ws = accept_async(stream).await?;

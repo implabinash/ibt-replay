@@ -6,67 +6,32 @@ use anyhow::Result;
 
 use crate::consts::*;
 
-pub struct RequiredBuffer {
-    header_buf: Vec<u8>,
-    channel_buf: Vec<u8>,
-    samples_buf: Vec<u8>,
-}
-
-impl RequiredBuffer {
-    pub fn new(path: &str) -> Result<Self> {
-        let mut file = File::open(path)?;
-
-        let mut head_ch_buffer = [0u8; REQ_BUF_SIZE];
-        file.read_exact(&mut head_ch_buffer)?;
-
-        let mut samples_buf = Vec::<u8>::new();
-        file.seek(SeekFrom::Start(SAMPLE_OFFSET))?;
-        file.read_to_end(&mut samples_buf)?;
-
-        Ok(Self {
-            header_buf: head_ch_buffer[..HEADER_BUF_END].to_vec(),
-            channel_buf: head_ch_buffer[CHANNEL_BUF_OFFSET..].to_vec(),
-            samples_buf,
-        })
-    }
-
-    pub fn header(&self) -> &[u8] {
-        &self.header_buf
-    }
-
-    pub fn channel(&self) -> &[u8] {
-        &self.channel_buf
-    }
-
-    pub fn samples(&self) -> &[u8] {
-        &self.samples_buf
-    }
-}
-
-#[derive(Debug)]
+#[derive(Debug, Copy, Clone)]
 pub struct Header {
     pub tick_rate: u32,
     pub num_channels: u32,
     pub channel_offset: u32,
-    pub single_sample_size: u32,
+    pub sample_size: u32,
     pub sample_offset: u32,
 }
 
 impl Header {
-    pub fn new(buffer: &[u8]) -> Self {
-        let tick_rate = buf_to_u32(&buffer[TICK_RATE_BUF.0..TICK_RATE_BUF.1]);
-        let num_channels = buf_to_u32(&buffer[NUM_CHANNELS_BUF.0..NUM_CHANNELS_BUF.1]);
-        let channel_offset = buf_to_u32(&buffer[CHANNEL_OFFSET_BUF.0..CHANNEL_OFFSET_BUF.1]);
-        let single_sample_size = buf_to_u32(&buffer[SAMPLE_SIZE_BUF.0..SAMPLE_SIZE_BUF.1]);
-        let sample_offset = buf_to_u32(&buffer[SAMPLE_OFFSET_BUF.0..SAMPLE_OFFSET_BUF.1]);
+    pub fn get_header(path: &str) -> Result<Self> {
+        let req_buf = get_req_buf(path, 0, Some(HEADER_SIZE))?;
 
-        Self {
+        let tick_rate = buf_to_u32(&req_buf[TICK_RATE_BUF.0..TICK_RATE_BUF.1]);
+        let num_channels = buf_to_u32(&req_buf[NUM_CHANNELS_BUF.0..NUM_CHANNELS_BUF.1]);
+        let channel_offset = buf_to_u32(&req_buf[CHANNEL_OFFSET_BUF.0..CHANNEL_OFFSET_BUF.1]);
+        let sample_size = buf_to_u32(&req_buf[SAMPLE_SIZE_BUF.0..SAMPLE_SIZE_BUF.1]);
+        let sample_offset = buf_to_u32(&req_buf[SAMPLE_OFFSET_BUF.0..SAMPLE_OFFSET_BUF.1]);
+
+        Ok(Self {
             tick_rate,
             num_channels,
             channel_offset,
-            single_sample_size,
+            sample_size,
             sample_offset,
-        }
+        })
     }
 }
 
@@ -113,13 +78,23 @@ pub struct Channel {
 }
 
 impl Channel {
-    pub fn new(buffer: &[u8]) -> Self {
-        let d_type = buf_to_u32(&buffer[..C_TYPE_BUF.1]);
-        let offset = buf_to_u32(&buffer[OFFSET_BUF.0..OFFSET_BUF.1]) as usize;
-        let count = buf_to_u32(&buffer[COUNT_BUF.0..COUNT_BUF.1]);
-        let name = buf_to_string(&buffer[NAME_BUF.0..NAME_BUF.1]);
-        let desc = buf_to_string(&buffer[DESC_BUF.0..DESC_BUF.1]);
-        let unit = buf_to_string(&buffer[UNIT_BUF.0..UNIT_BUF.1]);
+    pub fn get_channels(path: &str, offset: u64, num_channels: usize) -> Result<Vec<Self>> {
+        let req_buf = get_req_buf(path, offset, Some(num_channels * CHANNEL_SIZE))?;
+        let all_channels = req_buf
+            .chunks_exact(CHANNEL_SIZE)
+            .map(Self::parse_channel)
+            .collect::<Vec<Self>>();
+
+        Ok(all_channels)
+    }
+
+    fn parse_channel(buf: &[u8]) -> Self {
+        let d_type = buf_to_u32(&buf[..C_TYPE_BUF.1]);
+        let offset = buf_to_u32(&buf[OFFSET_BUF.0..OFFSET_BUF.1]) as usize;
+        let count = buf_to_u32(&buf[COUNT_BUF.0..COUNT_BUF.1]);
+        let name = buf_to_string(&buf[NAME_BUF.0..NAME_BUF.1]);
+        let desc = buf_to_string(&buf[DESC_BUF.0..DESC_BUF.1]);
+        let unit = buf_to_string(&buf[UNIT_BUF.0..UNIT_BUF.1]);
 
         Self {
             d_type,
@@ -139,15 +114,36 @@ impl Channel {
 }
 
 #[derive(Debug, Clone)]
-pub struct Frame {
+pub struct Sample {
     pub due: Duration,
     pub t: f64,
     pub speed: f32,
     pub brake: f32,
 }
 
-impl Frame {
-    pub fn new(buffer: &[u8], session: &Channel, speed: &Channel, brake: &Channel) -> Self {
+impl Sample {
+    pub fn get_samples(
+        path: &str,
+        offset: u64,
+        sample_size: usize,
+        session: &Channel,
+        speed: &Channel,
+        brake: &Channel,
+    ) -> Result<Vec<Sample>> {
+        let req_buf = get_req_buf(path, offset, None)?;
+        let samples = req_buf
+            .chunks_exact(sample_size)
+            .map(|buf| Self::parse_sample(buf, session, speed, brake))
+            .collect::<Vec<Sample>>();
+        Ok(samples)
+    }
+
+    pub fn parse_sample(
+        buffer: &[u8],
+        session: &Channel,
+        speed: &Channel,
+        brake: &Channel,
+    ) -> Self {
         let session_size = session.get_size();
         let speed_size = speed.get_size();
         let brake_size = brake.get_size();
@@ -161,6 +157,27 @@ impl Frame {
             t,
             speed,
             brake,
+        }
+    }
+}
+
+fn get_req_buf(path: &str, offset: u64, size: Option<usize>) -> Result<Vec<u8>> {
+    let mut file = File::open(path)?;
+
+    if offset != 0 {
+        file.seek(SeekFrom::Start(offset))?;
+    }
+
+    match size {
+        Some(len) => {
+            let mut buf = vec![0; len];
+            file.read_exact(&mut buf)?;
+            Ok(buf)
+        }
+        None => {
+            let mut buf = Vec::<u8>::new();
+            file.read_to_end(&mut buf)?;
+            Ok(buf)
         }
     }
 }
