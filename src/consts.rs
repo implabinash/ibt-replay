@@ -1,5 +1,5 @@
 pub const DEFAULT_PORT: u32 = 9000;
-pub const DEFAULT_SPEED: f32 = 1.0;
+pub const DEFAULT_SPEED: f64 = 1.0;
 
 pub const REQ_BUF_SIZE: usize = 39_888;
 pub const HEADER_BUF_END: usize = 112;

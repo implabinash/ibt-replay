@@ -1,5 +1,6 @@
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
+use std::time::Duration;
 
 use anyhow::Result;
 
@@ -25,7 +26,7 @@ impl RequiredBuffer {
         Ok(Self {
             header_buf: head_ch_buffer[..HEADER_BUF_END].to_vec(),
             channel_buf: head_ch_buffer[CHANNEL_BUF_OFFSET..].to_vec(),
-            samples_buf
+            samples_buf,
         })
     }
 
@@ -36,7 +37,7 @@ impl RequiredBuffer {
     pub fn channel(&self) -> &[u8] {
         &self.channel_buf
     }
-    
+
     pub fn samples(&self) -> &[u8] {
         &self.samples_buf
     }
@@ -137,16 +138,16 @@ impl Channel {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Frame {
-    seq: u32,
-    t: f64,
-    speed: f32,
-    brake: f32,
+    pub due: Duration,
+    pub t: f64,
+    pub speed: f32,
+    pub brake: f32,
 }
 
 impl Frame {
-    pub fn new(seq: u32, buffer: &[u8], session: &Channel, speed: &Channel, brake: &Channel) -> Self {
+    pub fn new(buffer: &[u8], session: &Channel, speed: &Channel, brake: &Channel) -> Self {
         let session_size = session.get_size();
         let speed_size = speed.get_size();
         let brake_size = brake.get_size();
@@ -156,7 +157,7 @@ impl Frame {
         let brake = buf_to_f32(&buffer[brake.offset..brake.offset + brake_size]);
 
         Self {
-            seq,
+            due: Duration::from_secs_f64(0.0),
             t,
             speed,
             brake,

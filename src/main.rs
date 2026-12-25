@@ -3,12 +3,14 @@ mod message;
 mod parser;
 mod ws;
 
+use std::time::Duration;
+
 use anyhow::Result;
 use clap::Parser;
 
 use consts::*;
-use message::Message;
-use parser::{Channel, Header, Frame, RequiredBuffer};
+use message::Msg;
+use parser::{Channel, Frame, Header, RequiredBuffer};
 use ws::config_ws;
 
 #[derive(Parser, Debug)]
@@ -20,7 +22,7 @@ struct Cli {
     port: u32,
 
     #[arg(short, long, default_value_t = DEFAULT_SPEED)]
-    speed: f32,
+    speed: f64,
 }
 
 #[tokio::main]
@@ -37,19 +39,28 @@ async fn main() -> Result<()> {
 
     let session_ch = channels
         .iter()
-        .find(|c| c.name == "SessionTime").expect("Don't have a session time channel");
+        .find(|c| c.name == "SessionTime")
+        .expect("Don't have a session time channel");
     let speed_ch = channels
         .iter()
-        .find(|c| c.name == "Speed").expect("Don't have a speed channel");
+        .find(|c| c.name == "Speed")
+        .expect("Don't have a speed channel");
     let brake_ch = channels
         .iter()
-        .find(|c| c.name == "Brake").expect("Don't have a brake channel");
+        .find(|c| c.name == "Brake")
+        .expect("Don't have a brake channel");
 
-    let samples: Vec<Frame> = req_buf
+    let mut samples: Vec<Frame> = req_buf
         .samples()
         .chunks_exact(SAMPLE_SIZE)
-        .map(|buf| Frame::new(1, buf, session_ch, speed_ch, brake_ch))
+        .map(|buf| Frame::new(buf, session_ch, speed_ch, brake_ch))
         .collect();
+
+    let t_0 = samples[0].t;
+
+    samples
+        .iter_mut()
+        .for_each(|s| s.due = Duration::from_secs_f64((s.t - t_0) / args.speed));
 
     let req_channels: Vec<Channel> = channels
         .iter()
@@ -57,8 +68,8 @@ async fn main() -> Result<()> {
         .cloned()
         .collect();
 
-    let hello = Message::hello(header.tick_rate, &req_channels);
+    let hello = Msg::hello(header.tick_rate, &req_channels);
 
-    config_ws(args, hello.to_json()?).await?;
+    config_ws(args, hello.to_json()?, samples).await?;
     Ok(())
 }

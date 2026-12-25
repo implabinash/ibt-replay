@@ -19,20 +19,39 @@ impl From<&Channel> for ChannelInfo {
 }
 
 #[derive(Debug, Serialize)]
+struct V {
+    speed: f64,
+    brake: f64,
+}
+
+#[derive(Debug, Serialize)]
 #[serde(tag = "type", rename_all = "lowercase")]
-pub enum Message {
+pub enum Msg {
     Hello {
         tick_rate: u32,
         channels_info: Vec<ChannelInfo>,
     },
+    Frame {
+        seq: u32,
+        t: f64,
+        v: V,
+    },
     End,
 }
 
-impl Message {
+impl Msg {
     pub fn hello(tick_rate: u32, channels: &[Channel]) -> Self {
         Self::Hello {
             tick_rate,
             channels_info: channels.iter().map(ChannelInfo::from).collect(),
+        }
+    }
+
+    pub fn frame(seq: u32, t: f64, speed: f64, brake: f64) -> Self {
+        Self::Frame {
+            seq,
+            t,
+            v: V { speed, brake },
         }
     }
 
