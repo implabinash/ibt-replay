@@ -73,7 +73,7 @@ async fn handle_client(stream: TcpStream, msg: String, samples: Vec<Sample>) -> 
 
     for (i, f) in samples.iter().enumerate() {
         sleeper.sleep((start + f.due).saturating_duration_since(Instant::now()));
-        let msg = Msg::frame(i as u32, f.t, f.speed as f64, f.brake as f64).to_json()?;
+        let msg = Msg::frame(i as u32, f.t, f.speed, f.brake).to_json()?;
         ws.send(Message::Text(msg.to_string().into())).await?;
     }
 

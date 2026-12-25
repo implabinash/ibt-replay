@@ -29,6 +29,7 @@ struct V {
 pub enum Msg {
     Hello {
         tick_rate: u32,
+        speed: f64,
         channels_info: Vec<ChannelInfo>,
     },
     Frame {
@@ -40,9 +41,10 @@ pub enum Msg {
 }
 
 impl Msg {
-    pub fn hello(tick_rate: u32, channels: &[Channel]) -> Self {
+    pub fn hello(tick_rate: u32, speed: f64, channels: &[Channel]) -> Self {
         Self::Hello {
             tick_rate,
+            speed,
             channels_info: channels.iter().map(ChannelInfo::from).collect(),
         }
     }
