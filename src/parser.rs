@@ -33,6 +33,8 @@ impl Ibt {
         let speed_ch = Self::get_channel_by_name(&channels, "Speed");
         let brake_ch = Self::get_channel_by_name(&channels, "Brake");
 
+        // TODO: implement req_channels and return it
+
         let samples = self.data[header.sample_offset as usize..]
             .chunks_exact(header.sample_size as usize)
             .map(|buf| Sample::get_sample(buf, session_ch, speed_ch, brake_ch))
