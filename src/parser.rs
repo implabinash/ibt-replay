@@ -1,8 +1,6 @@
 use std::fs;
-use std::io::{Read, Seek, SeekFrom};
 use std::ops::Range;
 use std::path::Path;
-use std::time::Duration;
 
 use anyhow::{Context, Result};
 
@@ -13,7 +11,7 @@ pub struct Ibt {
 }
 
 impl Ibt {
-    const HEADER: Range<usize> = 0..143;
+    const HEADER: Range<usize> = 0..144;
     const CHANNEL_SIZE: usize = 144;
 
     pub fn open(path: &Path) -> Result<Self> {
@@ -23,8 +21,10 @@ impl Ibt {
 
     pub fn parse(self) -> (u32, Vec<Channel>, Vec<Sample>) {
         let header = Header::get_header(&self.data[Self::HEADER]);
-        let channels = self.data
-            [header.channel_offset as usize..header.num_channels as usize * CHANNEL_SIZE]
+
+        let start = header.channel_offset as usize;
+        let end = start + header.num_channels as usize * CHANNEL_SIZE;
+        let channels = self.data[start..end]
             .chunks_exact(Self::CHANNEL_SIZE)
             .map(Channel::get_channel)
             .collect::<Vec<Channel>>();
@@ -74,6 +74,7 @@ impl Header {
         let channel_offset = buf_to_u32(buf, Self::CHANNEL_OFFSET);
         let sample_size = buf_to_u32(buf, Self::SAMPLE_SIZE);
         let sample_offset = buf_to_u32(buf, Self::SAMPLE_OFFSET);
+        println!("workting");
         let num_samples = buf_to_u32(buf, Self::NUM_SAMPLES);
 
         Self {
@@ -118,13 +119,13 @@ impl DataType {
     }
 }
 
-struct Channel {
+pub struct Channel {
     d_type: u32,
     offset: usize,
     count: u32,
-    name: String,
+    pub name: String,
     desc: String,
-    unit: String,
+    pub unit: String,
 }
 
 impl Channel {
@@ -136,9 +137,9 @@ impl Channel {
     const UNIT: Range<usize> = 112..144;
 
     fn get_channel(buf: &[u8]) -> Self {
-        let d_type = buf_to_u32(&buf, Self::C_TYPE);
-        let offset = buf_to_u32(&buf, Self::OFFSET) as usize;
-        let count = buf_to_u32(&buf, Self::COUNT);
+        let d_type = buf_to_u32(buf, Self::C_TYPE);
+        let offset = buf_to_u32(buf, Self::OFFSET) as usize;
+        let count = buf_to_u32(buf, Self::COUNT);
         let name = buf_to_string(&buf[Self::NAME]);
         let desc = buf_to_string(&buf[Self::DESC]);
         let unit = buf_to_string(&buf[Self::UNIT]);
@@ -160,11 +161,10 @@ impl Channel {
     }
 }
 
-struct Sample {
-    due: Duration,
-    t: f64,
-    speed: f64,
-    brake: f64,
+pub struct Sample {
+    pub t: f64,
+    pub speed: f64,
+    pub brake: f64,
 }
 
 impl Sample {
@@ -177,12 +177,7 @@ impl Sample {
         let speed = buf_to_f64(&buffer[speed.offset..speed.offset + speed_size]);
         let brake = buf_to_f64(&buffer[brake.offset..brake.offset + brake_size]);
 
-        Self {
-            due: Duration::from_secs_f64(0.0),
-            t,
-            speed,
-            brake,
-        }
+        Self { t, speed, brake }
     }
 }
 

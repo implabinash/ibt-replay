@@ -1,13 +1,12 @@
-use spin_sleep::SpinSleeper;
 use std::sync::Arc;
-use std::time::Instant;
+use std::time::Duration;
 
 use anyhow::Result;
 use futures_util::{SinkExt, StreamExt};
-use serde_json::json;
 use tokio::{
     net::{TcpListener, TcpStream},
     sync::Semaphore,
+    time::{Instant, sleep_until, timeout},
 };
 use tokio_tungstenite::{
     accept_async,
@@ -18,19 +17,19 @@ use tokio_tungstenite::{
 };
 
 use crate::Cli;
-use crate::Msg;
-use crate::Sample;
+use crate::Reply;
 
 const MAX_CLIENT: u8 = 10;
 
-pub async fn config_ws(args: Cli, msg: String, samples: Vec<Sample>) -> Result<()> {
+pub async fn config_ws(args: Cli, reply: Reply) -> Result<()> {
     let addr = format!("127.0.0.1:{}", args.port);
     let listener = TcpListener::bind(&addr).await?;
     let limit = Arc::new(Semaphore::new(MAX_CLIENT.into()));
+    let reply = Arc::new(reply);
 
     println!(
         "listening on ws://{addr} file={:?} speed={:?}",
-        args.file, args.speed
+        args.path, args.speed
     );
 
     loop {
@@ -40,13 +39,12 @@ pub async fn config_ws(args: Cli, msg: String, samples: Vec<Sample>) -> Result<(
             Ok(permit) => {
                 println!("client connected: {peer}");
 
-                let msg = msg.clone();
-                let samples = samples.clone();
+                let reply = reply.clone();
 
                 tokio::spawn(async move {
                     let _permit = permit;
 
-                    if let Err(e) = handle_client(stream, msg, samples).await {
+                    if let Err(e) = handle_client(stream, reply).await {
                         eprintln!("client {peer} error: {e}");
                     }
 
@@ -61,27 +59,27 @@ pub async fn config_ws(args: Cli, msg: String, samples: Vec<Sample>) -> Result<(
     }
 }
 
-async fn handle_client(stream: TcpStream, msg: String, samples: Vec<Sample>) -> Result<()> {
+async fn handle_client(stream: TcpStream, reply: Arc<Reply>) -> Result<()> {
     stream.set_nodelay(true)?;
-
     let mut ws = accept_async(stream).await?;
 
-    ws.send(Message::Text(msg.to_string().into())).await?;
+    ws.send(Message::Text(reply.hello.clone().into())).await?;
 
-    let sleeper = SpinSleeper::default();
     let start = Instant::now();
 
-    for (i, f) in samples.iter().enumerate() {
-        sleeper.sleep((start + f.due).saturating_duration_since(Instant::now()));
-        let msg = Msg::frame(i as u32, f.t, f.speed, f.brake).to_json()?;
-        ws.send(Message::Text(msg.to_string().into())).await?;
+    for frame in &reply.frames {
+        sleep_until(start + frame.due).await;
+        ws.send(Message::Text(frame.json.clone().into())).await?;
     }
 
-    while let Some(msg) = ws.next().await {
-        if msg?.is_close() {
-            break;
-        }
-    }
+    ws.send(Message::Text(reply.end.clone().into())).await?;
+
+    ws.close(None).await?;
+
+    let _ = timeout(Duration::from_secs(5), async {
+        while let Some(Ok(_)) = ws.next().await {}
+    })
+    .await;
 
     Ok(())
 }

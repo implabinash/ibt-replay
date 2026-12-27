@@ -9,7 +9,7 @@ use anyhow::Result;
 use clap::Parser;
 
 use consts::*;
-use message::Msg;
+use message::Reply;
 use parser::Ibt;
 use ws::config_ws;
 
@@ -30,9 +30,9 @@ async fn main() -> Result<()> {
     let args: Cli = Cli::parse();
 
     let (tick_rate, channels, samples) = Ibt::open(&args.path)?.parse();
+    let reply = Reply::construct(tick_rate, args.speed, channels, samples)?;
 
-    let hello = Msg::hello(tick_rate, &channels);
+    config_ws(args, reply).await?;
 
-    config_ws(args, hello.to_json()?, samples).await?;
     Ok(())
 }
