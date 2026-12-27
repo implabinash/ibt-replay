@@ -4,8 +4,6 @@ use std::path::Path;
 
 use anyhow::{Context, Result};
 
-use crate::consts::*;
-
 pub struct Ibt {
     data: Vec<u8>,
 }
@@ -23,7 +21,7 @@ impl Ibt {
         let header = Header::get_header(&self.data[Self::HEADER]);
 
         let start = header.channel_offset as usize;
-        let end = start + header.num_channels as usize * CHANNEL_SIZE;
+        let end = start + header.num_channels as usize * Self::CHANNEL_SIZE;
         let channels = self.data[start..end]
             .chunks_exact(Self::CHANNEL_SIZE)
             .map(Channel::get_channel)

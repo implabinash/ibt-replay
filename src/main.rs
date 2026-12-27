@@ -1,4 +1,3 @@
-mod consts;
 mod message;
 mod parser;
 mod ws;
@@ -8,10 +7,12 @@ use std::path::PathBuf;
 use anyhow::Result;
 use clap::Parser;
 
-use consts::*;
 use message::Reply;
 use parser::Ibt;
 use ws::config_ws;
+
+const DEFAULT_PORT: u32 = 9000;
+const DEFAULT_SPEED: f64 = 1.0;
 
 #[derive(Parser, Debug)]
 #[command(version)]
