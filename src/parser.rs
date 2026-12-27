@@ -72,7 +72,6 @@ impl Header {
         let channel_offset = buf_to_u32(buf, Self::CHANNEL_OFFSET);
         let sample_size = buf_to_u32(buf, Self::SAMPLE_SIZE);
         let sample_offset = buf_to_u32(buf, Self::SAMPLE_OFFSET);
-        println!("workting");
         let num_samples = buf_to_u32(buf, Self::NUM_SAMPLES);
 
         Self {
