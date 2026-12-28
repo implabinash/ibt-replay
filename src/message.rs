@@ -70,8 +70,6 @@ impl Reply {
         }
         .to_json()?;
 
-        println!("{:?}", hello);
-
         let frames = samples
             .iter()
             .enumerate()

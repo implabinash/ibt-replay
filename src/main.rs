@@ -1,3 +1,4 @@
+mod laps;
 mod message;
 mod parser;
 mod ws;
@@ -31,7 +32,8 @@ async fn main() -> Result<()> {
     let args: Cli = Cli::parse();
 
     let (tick_rate, channels, samples) = Ibt::open(&args.path)?.parse();
-    println!("{:?}", samples[0]);
+    laps::print_laps(&samples);
+
     let reply = Reply::construct(tick_rate, args.speed, channels, samples)?;
 
     config_ws(args, reply).await?;

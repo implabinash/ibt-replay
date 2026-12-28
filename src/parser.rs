@@ -13,7 +13,7 @@ impl Ibt {
     const HEADER: Range<usize> = 0..144;
     const CHANNEL_SIZE: usize = 144;
 
-    const REQ_CHANNELS: [&str; 11] = [
+    const REQ_CHANNELS: [&str; 12] = [
         "SessionTime",
         "Lap",
         "LapDistPct",
@@ -25,6 +25,7 @@ impl Ibt {
         "RPM",
         "LatAccel",
         "LongAccel",
+        "OnPitRoad",
     ];
 
     pub fn open(path: &Path) -> Result<Self> {
