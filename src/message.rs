@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::time::Duration;
 
 use anyhow::{Context, Result};
@@ -21,12 +22,6 @@ impl From<&Channel> for ChannelInfo {
 }
 
 #[derive(Serialize)]
-struct V {
-    speed: f64,
-    brake: f64,
-}
-
-#[derive(Serialize)]
 #[serde(tag = "type", rename_all = "lowercase")]
 enum Message {
     Hello {
@@ -37,7 +32,7 @@ enum Message {
     Frame {
         seq: usize,
         t: f64,
-        v: V,
+        v: HashMap<String, f64>,
     },
     End,
 }
@@ -75,6 +70,8 @@ impl Reply {
         }
         .to_json()?;
 
+        println!("{:?}", hello);
+
         let frames = samples
             .iter()
             .enumerate()
@@ -83,10 +80,7 @@ impl Reply {
                 let json = Message::Frame {
                     seq: i,
                     t: s.t,
-                    v: V {
-                        speed: s.speed,
-                        brake: s.brake,
-                    },
+                    v: s.channels.clone(),
                 }
                 .to_json()?;
 

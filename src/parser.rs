@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::fs;
 use std::ops::Range;
 use std::path::Path;
@@ -11,6 +12,20 @@ pub struct Ibt {
 impl Ibt {
     const HEADER: Range<usize> = 0..144;
     const CHANNEL_SIZE: usize = 144;
+
+    const REQ_CHANNELS: [&str; 11] = [
+        "SessionTime",
+        "Lap",
+        "LapDistPct",
+        "Speed",
+        "Throttle",
+        "Brake",
+        "SteeringWheelAngle",
+        "Gear",
+        "RPM",
+        "LatAccel",
+        "LongAccel",
+    ];
 
     pub fn open(path: &Path) -> Result<Self> {
         let data = fs::read(path).with_context(|| format!("cannot read {}", path.display()))?;
@@ -27,25 +42,18 @@ impl Ibt {
             .map(Channel::get_channel)
             .collect::<Vec<Channel>>();
 
-        let session_ch = Self::get_channel_by_name(&channels, "SessionTime");
-        let speed_ch = Self::get_channel_by_name(&channels, "Speed");
-        let brake_ch = Self::get_channel_by_name(&channels, "Brake");
-
-        // TODO: implement req_channels and return it
+        let req_channels = channels
+            .iter()
+            .filter(|c| Self::REQ_CHANNELS.contains(&c.name.as_str()))
+            .cloned()
+            .collect::<Vec<Channel>>();
 
         let samples = self.data[header.sample_offset as usize..]
             .chunks_exact(header.sample_size as usize)
-            .map(|buf| Sample::get_sample(buf, session_ch, speed_ch, brake_ch))
+            .map(|buf| Sample::get_sample(buf, &req_channels))
             .collect::<Vec<Sample>>();
 
-        (header.tick_rate, channels, samples)
-    }
-
-    fn get_channel_by_name<'a>(channels: &'a [Channel], name: &'a str) -> &'a Channel {
-        channels
-            .iter()
-            .find(|c| c.name == name)
-            .expect(format!("Don't have a {} channel", name).as_str())
+        (header.tick_rate, req_channels, samples)
     }
 }
 
@@ -106,16 +114,9 @@ impl DataType {
             _ => None,
         }
     }
-
-    fn get_size(&self) -> usize {
-        match self {
-            Self::Char | Self::Bool => 1,
-            Self::Int | Self::BitField | Self::Float => 4,
-            Self::Double => 8,
-        }
-    }
 }
 
+#[derive(Clone)]
 pub struct Channel {
     d_type: u32,
     offset: usize,
@@ -151,30 +152,36 @@ impl Channel {
         }
     }
 
-    fn get_size(&self) -> usize {
-        DataType::get_type(self.d_type)
-            .expect("Invalid data type")
-            .get_size()
+    fn read(&self, frame: &[u8]) -> f64 {
+        let bytes = &frame[self.offset..];
+
+        match DataType::get_type(self.d_type).expect("Invalid data type") {
+            DataType::Char | DataType::Bool => bytes[0] as f64,
+            DataType::Int => i32::from_le_bytes(bytes[..4].try_into().unwrap()) as f64,
+            DataType::BitField => buf_to_u32(bytes, 0) as f64,
+            DataType::Float => f32::from_le_bytes(bytes[..4].try_into().unwrap()) as f64,
+            DataType::Double => f64::from_le_bytes(bytes[..8].try_into().unwrap()),
+        }
     }
 }
 
+#[derive(Debug)]
 pub struct Sample {
     pub t: f64,
-    pub speed: f64,
-    pub brake: f64,
+    pub channels: HashMap<String, f64>,
 }
 
 impl Sample {
-    fn get_sample(buffer: &[u8], session: &Channel, speed: &Channel, brake: &Channel) -> Self {
-        let session_size = session.get_size();
-        let speed_size = speed.get_size();
-        let brake_size = brake.get_size();
+    fn get_sample(frame: &[u8], channels: &[Channel]) -> Self {
+        let values: HashMap<String, f64> = channels
+            .iter()
+            .map(|c| (c.name.clone(), c.read(frame)))
+            .collect();
 
-        let t = buf_to_f64(&buffer[session.offset..session.offset + session_size]);
-        let speed = buf_to_f64(&buffer[speed.offset..speed.offset + speed_size]);
-        let brake = buf_to_f64(&buffer[brake.offset..brake.offset + brake_size]);
-
-        Self { t, speed, brake }
+        Self {
+            t: values["SessionTime"],
+            channels: values,
+        }
     }
 }
 
@@ -184,13 +191,6 @@ fn buf_to_u32(buffer: &[u8], offset: usize) -> u32 {
             .try_into()
             .expect("slice must be 4 bytes"),
     )
-}
-
-fn buf_to_f64(buf: &[u8]) -> f64 {
-    if buf.len() == 4 {
-        return f32::from_le_bytes(buf.try_into().expect("slice must be 4 bytes")) as f64;
-    }
-    f64::from_le_bytes(buf.try_into().expect("slice must be 8 bytes"))
 }
 
 fn buf_to_string(buffer: &[u8]) -> String {
