@@ -22,12 +22,43 @@ cargo run --release --bin ibt-replay -- path/to/file.ibt --port 9000 --speed 1.0
 ## Messages
 
 One `hello`, then one `frame` per sample, then `end`, then the server closes.
+Each message is one line of JSON. `hello` and `frame` are split over lines here for reading, and the values are illustrative.
 
 ```json
-{"type":"hello","tick_rate":60,"speed":1.0,"channels":[{"name":"Speed","unit":"m/s"}]}
-{"type":"frame","seq":1234,"t":105.3167,"v":{"speed":61.2,"brake":0.0}}
+{"type":"hello","tick_rate":60,"speed":1.0,"channels":[
+  {"name":"SessionTime","unit":"s"},
+  {"name":"Lap","unit":""},
+  {"name":"LapDistPct","unit":"%"},
+  {"name":"Speed","unit":"m/s"},
+  {"name":"Throttle","unit":"%"},
+  {"name":"Brake","unit":"%"},
+  {"name":"SteeringWheelAngle","unit":"rad"},
+  {"name":"Gear","unit":""},
+  {"name":"RPM","unit":"revs/min"},
+  {"name":"LatAccel","unit":"m/s^2"},
+  {"name":"LongAccel","unit":"m/s^2"},
+  {"name":"OnPitRoad","unit":""}
+]}
+{"type":"frame","seq":1234,"t":105.31666666666666,"v":{
+  "Speed":61.20000076293945,
+  "Lap":3.0,
+  "Brake":0.0,
+  "SessionTime":105.31666666666666,
+  "Throttle":0.8299999833106995,
+  "Gear":4.0,
+  "LapDistPct":0.42170000076293945,
+  "RPM":6500.5,
+  "SteeringWheelAngle":-0.11999999731779099,
+  "LatAccel":3.200000047683716,
+  "LongAccel":-1.399999976158142,
+  "OnPitRoad":0.0
+}}
 {"type":"end"}
 ```
+
+- All values in `v` are numbers, so `Gear` appears as `4.0` and `OnPitRoad` as `0.0` or `1.0`.
+- Key order inside `v` is not fixed, so read values by name.
+- `Throttle`, `Brake` and `LapDistPct` are expected to be fractions from 0 to 1, despite the `%` unit.
 
 ## Test
 
@@ -78,31 +109,7 @@ src/
 
 ## Results
 
-### Machine
-
-- CPU: AMD Ryzen 5 7530U (12 threads)
-- RAM: 7.46 GiB available to WSL2
-- OS: Ubuntu 26.04.1 LTS (x86_64) on Windows Subsystem for Linux 2
-- Kernel: 6.18.33.2-microsoft-standard-WSL2
-
-Server and probe ran on the same machine (localhost).
-
-### Speed 1.0, one client
-
-File: `formulavee_okayama.ibt`
-
-| Measure                          | Result                          |
-| -------------------------------- | ------------------------------- |
-| Frames                           | 110,663                         |
-| Total time                       | 1844.37 s                       |
-| End message received             | yes                             |
-| Missing / duplicated / reordered | 0 / 0 / 0                       |
-| Delay: mean                      | 0.425 ms                        |
-| Delay: p50                       | 0.361 ms                        |
-| Delay: p95                       | 1.020 ms                        |
-| Delay: p99                       | 1.364 ms (target: under 2 ms)   |
-| Delay: max                       | 5.339 ms                        |
-| Final drift                      | 0.437 ms (limit: under 16.7 ms) |
+See [RESULTS.md](RESULTS.md)
 
 ## License
 
