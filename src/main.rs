@@ -6,6 +6,7 @@ use std::path::PathBuf;
 use anyhow::Result;
 use clap::Parser;
 
+use ibt_replay::laps;
 use ibt_replay::parser::Ibt;
 use message::Reply;
 use ws::config_ws;
@@ -30,7 +31,10 @@ async fn main() -> Result<()> {
     let args: Cli = Cli::parse();
 
     let (tick_rate, channels, samples) = Ibt::open(&args.path)?.parse();
-    ibt_replay::laps::print_laps(&samples);
+
+    for lap in laps::find_laps(&samples).iter().filter(|lap| lap.complete) {
+        println!("{lap}");
+    }
 
     let reply = Reply::construct(tick_rate, args.speed, channels, samples)?;
 
