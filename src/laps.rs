@@ -1,4 +1,4 @@
-use crate::parser::Sample;
+use super::parser::Sample;
 
 pub fn print_laps(samples: &[Sample]) {
     let mut start = None;

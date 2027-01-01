@@ -3,6 +3,14 @@ name = "ibt-replay"
 version = "0.1.0"
 edition = "2024"
 
+[[bin]]
+name = "ibt-replay"
+path = "src/main.rs"
+
+[[bin]]
+name = "ibt-probe"
+path = "src/bin/ibt-probe.rs"
+
 [dependencies]
 anyhow = "1.0.105"
 clap = { version = "4.6.10", features = ["derive"] }

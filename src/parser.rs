@@ -58,6 +58,7 @@ impl Ibt {
     }
 }
 
+#[allow(dead_code)]
 struct Header {
     tick_rate: u32,
     num_channels: u32,
@@ -117,6 +118,7 @@ impl DataType {
     }
 }
 
+#[allow(dead_code)]
 #[derive(Clone)]
 pub struct Channel {
     d_type: u32,

@@ -4,7 +4,7 @@ use std::time::Duration;
 use anyhow::{Context, Result};
 use serde::Serialize;
 
-use crate::parser::{Channel, Sample};
+use ibt_replay::parser::{Channel, Sample};
 
 #[derive(Debug, Serialize)]
 struct ChannelInfo {

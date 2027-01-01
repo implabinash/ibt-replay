@@ -1,6 +1,4 @@
-mod laps;
 mod message;
-mod parser;
 mod ws;
 
 use std::path::PathBuf;
@@ -8,8 +6,8 @@ use std::path::PathBuf;
 use anyhow::Result;
 use clap::Parser;
 
+use ibt_replay::parser::Ibt;
 use message::Reply;
-use parser::Ibt;
 use ws::config_ws;
 
 const DEFAULT_PORT: u32 = 9000;
@@ -32,7 +30,7 @@ async fn main() -> Result<()> {
     let args: Cli = Cli::parse();
 
     let (tick_rate, channels, samples) = Ibt::open(&args.path)?.parse();
-    laps::print_laps(&samples);
+    ibt_replay::laps::print_laps(&samples);
 
     let reply = Reply::construct(tick_rate, args.speed, channels, samples)?;
 
