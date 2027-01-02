@@ -1,0 +1,13 @@
+[
+    { "id": "inside", "t_start": 473.0, "duration_s": 2.0, "about_dist": 0.6 },
+    { "id": "outside", "t_start": 495.0, "duration_s": 2.0 },
+    { "id": "straddle_edge", "t_start": 486.55, "duration_s": 2.0 },
+    {
+        "id": "too_late",
+        "t_start": 592.0,
+        "duration_s": 3.0,
+        "about_dist": 0.38
+    },
+    { "id": "overlap_a", "t_start": 660.0, "duration_s": 2.0 },
+    { "id": "overlap_b", "t_start": 661.0, "duration_s": 2.0 }
+]

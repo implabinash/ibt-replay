@@ -15,7 +15,7 @@ async fn main() -> Result<()> {
     let (mut ws, _) = connect_async(url.as_str()).await?;
 
     let mut speed = 1.0;
-    let mut first: Option<(Instant, f64)> = None; // arrival and t of first frame
+    let mut first: Option<(Instant, f64)> = None;
     let mut lates_ms: Vec<f64> = Vec::new();
     let mut seen = HashSet::new();
     let mut duplicated = 0;
@@ -24,7 +24,7 @@ async fn main() -> Result<()> {
     let mut got_end = false;
 
     while let Some(msg) = ws.next().await {
-        let now = Instant::now(); // note the time before doing any work
+        let now = Instant::now();
 
         let Message::Text(text) = msg? else { continue };
         let json: Value = serde_json::from_str(&text)?;
@@ -60,7 +60,6 @@ async fn main() -> Result<()> {
     let drift = *lates_ms.last().context("no frames received")?;
     let missing = max_seq + 1 - seen.len() as u64;
 
-    // percentiles need the values sorted, ignoring early/late sign
     let mut sorted: Vec<f64> = lates_ms.iter().map(|x| x.abs()).collect();
     sorted.sort_by(f64::total_cmp);
     let mean = sorted.iter().sum::<f64>() / sorted.len() as f64;

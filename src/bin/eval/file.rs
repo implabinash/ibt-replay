@@ -9,6 +9,7 @@ use ibt_replay::parser::Sample;
 
 use crate::Window;
 use crate::plot;
+use crate::score::Report;
 
 fn track_name(path: &Path) -> Result<String> {
     let file = path.file_stem().context("not a file")?.to_string_lossy();
@@ -66,11 +67,28 @@ fn save_to_file<T: Serialize>(path: PathBuf, value: &T) -> Result<()> {
     Ok(())
 }
 
-pub fn save(path: &Path, samples: &[Sample], laps: &[Lap], windows: &[Window]) -> Result<()> {
+pub fn save(
+    path: &Path,
+    samples: &[Sample],
+    laps: &[Lap],
+    windows: &[Window],
+    report: Option<Report>,
+) -> Result<()> {
     let out = create_dir(path)?;
 
     save_windows(&out, windows, laps)?;
     save_plots(&out, samples, laps, windows)?;
+
+    if let Some(report) = report {
+        let out = Path::new("tests");
+        fs::create_dir_all(out.join("scores"))?;
+        let file = format!("{}.json", track_name(&path)?);
+        fs::write(
+            out.join("scores").join(file),
+            serde_json::to_string_pretty(&report)?,
+        )?;
+    }
+
     save_baselines()?;
     save_scores()?;
 

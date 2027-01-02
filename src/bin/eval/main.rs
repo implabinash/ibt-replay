@@ -22,6 +22,9 @@ struct Cli {
 
     #[arg(short, long, default_value = "src/bin/eval/config.toml")]
     config: PathBuf,
+
+    #[arg(long)]
+    callouts: Option<PathBuf>,
 }
 
 fn main() -> Result<()> {
@@ -33,7 +36,15 @@ fn main() -> Result<()> {
     let laps = laps::find_laps(&samples);
     let windows = windows::find_windows(&samples, &laps, &config);
 
-    file::save(&args.path, &samples, &laps, &windows)?;
+    let report = match &args.callouts {
+        Some(path) => {
+            let callouts = score::load_callouts(path)?;
+            Some(score::score(&samples, &laps, &windows, &callouts)?)
+        }
+        None => None,
+    };
+
+    file::save(&args.path, &samples, &laps, &windows, report)?;
 
     Ok(())
 }

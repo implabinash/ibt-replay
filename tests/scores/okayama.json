@@ -1,0 +1,72 @@
+{
+  "callout_scores": [
+    {
+      "id": "inside",
+      "lap": 2,
+      "in_window_share": 1.0,
+      "spill": 0.0,
+      "overlap": 0.0,
+      "lead_time": 24.77537586960665
+    },
+    {
+      "id": "straddle_edge",
+      "lap": 2,
+      "in_window_share": 0.49999961847319696,
+      "spill": 1.000000763053606,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "outside",
+      "lap": 2,
+      "in_window_share": 0.0,
+      "spill": 2.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "too_late",
+      "lap": 3,
+      "in_window_share": 1.0,
+      "spill": 0.0,
+      "overlap": 0.0,
+      "lead_time": -3.022110614594908
+    },
+    {
+      "id": "overlap_a",
+      "lap": 3,
+      "in_window_share": 1.0,
+      "spill": 0.0,
+      "overlap": 1.0,
+      "lead_time": null
+    },
+    {
+      "id": "overlap_b",
+      "lap": 3,
+      "in_window_share": 1.0,
+      "spill": 0.0,
+      "overlap": 1.0,
+      "lead_time": null
+    }
+  ],
+  "lap_scores": [
+    {
+      "lap": 2,
+      "callouts": 3,
+      "in_window_share": 0.49999987282439895,
+      "spill": 3.000000763053606,
+      "overlap": 0.0,
+      "worst_lead_time": 24.77537586960665,
+      "talk_load": 0.05029302880637945
+    },
+    {
+      "lap": 3,
+      "callouts": 3,
+      "in_window_share": 1.0,
+      "spill": 0.0,
+      "overlap": 1.0,
+      "worst_lead_time": -3.022110614594908,
+      "talk_load": 0.0603711494471256
+    }
+  ]
+}
