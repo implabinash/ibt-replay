@@ -11,7 +11,7 @@ fn is_quite(s: &Sample, config: &Config) -> bool {
     is_braking && is_cornering
 }
 
-#[derive(Serialize, Debug)]
+#[derive(Serialize)]
 pub struct Window {
     pub lap: usize,
     pub t_start: f64,

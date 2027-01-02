@@ -1,17 +1,19 @@
 mod config;
+mod file;
+mod plot;
+mod score;
 mod windows;
 
 use anyhow::Result;
 use clap::Parser;
-use serde::Serialize;
 
-use std::fs;
 use std::path::PathBuf;
+
+use ibt_replay::laps;
+use ibt_replay::parser::Ibt;
 
 use crate::config::Config;
 use crate::windows::Window;
-use ibt_replay::laps;
-use ibt_replay::parser::Ibt;
 
 #[derive(Parser, Debug)]
 #[command(version)]
@@ -22,12 +24,6 @@ struct Cli {
     config: PathBuf,
 }
 
-#[derive(Serialize)]
-struct LapWindows<'a> {
-    lap: usize,
-    windows: Vec<&'a Window>,
-}
-
 fn main() -> Result<()> {
     let args: Cli = Cli::parse();
     let config = Config::load(&args.config)?;
@@ -36,17 +32,8 @@ fn main() -> Result<()> {
 
     let laps = laps::find_laps(&samples);
     let windows = windows::find_windows(&samples, &laps, &config);
-    println!("{:?}", windows);
 
-    let per_lap: Vec<LapWindows> = laps
-        .iter()
-        .map(|lap| LapWindows {
-            lap: lap.number,
-            windows: windows.iter().filter(|w| w.lap == lap.number).collect(),
-        })
-        .collect();
-    let json = serde_json::to_string_pretty(&per_lap)?;
-    fs::write("src/bin/eval/windows.json", json)?;
+    file::save(&args.path, &samples, &laps, &windows)?;
 
     Ok(())
 }
