@@ -1,7 +1,11 @@
 # ibt-replay
 
-Replays an iRacing `.ibt` telemetry file over WebSocket at the speed it was recorded.
-The parser is written from scratch in Rust.
+Two tools for iRacing `.ibt` telemetry files, both in Rust:
+
+- **`ibt-replay`** plays a recording over WebSocket at the speed it was recorded.
+- **`eval`** checks when spoken messages are well timed, so a voice coach does not talk while the driver is busy.
+
+The `.ibt` parser is written from scratch.
 
 ## Run
 
@@ -18,6 +22,8 @@ cargo run --release --bin ibt-replay -- path/to/file.ibt --port 9000 --speed 1.0
 | `<file.ibt>`    | required | Recording to replay           |
 | `-p`, `--port`  | `9000`   | Port on `127.0.0.1`           |
 | `-s`, `--speed` | `1.0`    | `4.0` plays four times faster |
+
+At startup the server also prints the complete laps with their times.
 
 ## Messages
 
@@ -60,7 +66,7 @@ Each message is one line of JSON. `hello` and `frame` are split over lines here 
 - Key order inside `v` is not fixed, so read values by name.
 - `Throttle`, `Brake` and `LapDistPct` are expected to be fractions from 0 to 1, despite the `%` unit.
 
-## Test
+## Measure timing
 
 With the server running, in a second terminal:
 
@@ -81,7 +87,86 @@ wait
 tail -n 12 probe*.txt
 ```
 
+## When to speak eval
+
+Run it from the repository root:
+
+```bash
+cargo run --release --bin eval -- path/to/file.ibt
+```
+
+To also score your own messages:
+
+```bash
+cargo run --release --bin eval -- path/to/file.ibt --callouts tests/callouts/okayama.json
+```
+
+| Argument         | Default                    | Meaning                 |
+| ---------------- | -------------------------- | ----------------------- |
+| `<file.ibt>`     | required                   | Recording to evaluate   |
+| `-c`, `--config` | `src/bin/eval/config.toml` | Speak window thresholds |
+| `--callouts`     | none                       | Messages to score       |
+
+Callout times are session times inside one recording, so each recording needs its own callouts file.
+
+### Speak windows
+
+A sample is quiet when `Brake` is below `brake_max` and the absolute `LatAccel` is below `lat_max`. A speak window is a quiet run of at least `min_secs`. A reset ends a window.
+
+```toml
+brake_max = 0.05   # 0 to 1
+lat_max = 3.0      # m/s^2
+min_secs = 1.5     # seconds
+```
+
+### Callouts
+
+```json
+[{ "id": "brake_tip", "t_start": 473.0, "duration_s": 2.0, "about_dist": 0.6 }]
+```
+
+`about_dist` is optional. It is the `LapDistPct` position the message is about.
+
+### Metrics
+
+Each message is scored, and then each lap. A message belongs to the lap where it starts.
+
+| Field             | Meaning                                                               |
+| ----------------- | --------------------------------------------------------------------- |
+| `in_window_share` | Share of spoken time inside a speak window. `1.0` is clean            |
+| `spill`           | Seconds spoken outside any window                                     |
+| `overlap`         | Seconds in which two messages run at once                             |
+| `lead_time`       | Seconds from the end of the message to `about_dist`. Negative is late |
+| `worst_lead_time` | Smallest lead time in the lap                                         |
+| `talk_load`       | Spoken seconds divided by lap time                                    |
+
+There is no combined score.
+
+### Baselines
+
+Every run also builds three schedules, with three 2 s messages on each complete lap, and scores them with the same scorer.
+
+- **random:** random start times from a fixed seed
+- **fixed:** equal spacing through the lap
+- **greedy:** the earliest window that fits. Messages that do not fit are listed as `unplaced`
+
+### Output
+
+`<track>` is the second `_`-separated part of the file name, so `formulavee_okayama.ibt` gives `okayama`. Laps are numbered from 0.
+
+```text
+results/<track>/
+├── windows.json     speak windows for each lap
+├── plots/           speed trace per lap with windows shaded
+├── baselines/       random.json, fixed.json, greedy.json (the messages)
+└── scores/          random.json, fixed.json, greedy.json (their scores)
+
+tests/scores/<track>.json    scores for your --callouts file
+```
+
 ## Architecture
+
+### Replay
 
 ```text
 file.ibt -> parser.rs -> message.rs -> ws.rs -> clients
@@ -95,21 +180,45 @@ file.ibt -> parser.rs -> message.rs -> ws.rs -> clients
 - **Limit:** 10 clients. Extra clients are closed with "server full".
 - **Trade-off:** all frames are held in memory.
 
+### Eval
+
+```text
+file.ibt -> parser.rs -> laps.rs -> windows.rs -> score.rs     -> file.rs
+            read bytes   find laps  quiet time    baselines.rs    save results
+```
+
+- **One scorer:** your messages and the three baselines go through the same code.
+- **Deterministic:** the same input and config give the same output.
+
 ## Files
 
 ```text
 src/
-├── main.rs            command line and startup
-├── parser.rs          .ibt header, channels and samples
-├── message.rs         hello, frame and end JSON
-├── ws.rs              WebSocket server and pacing
-├── laps.rs            Prints the clean and completed laps
-└── bin/ibt-probe.rs   timing client
+├── main.rs              replay: command line and startup
+├── lib.rs               code shared by both tools
+├── parser.rs            .ibt header, channels and samples
+├── laps.rs              finds laps and resets
+├── message.rs           hello, frame and end JSON
+├── ws.rs                WebSocket server and pacing
+└── bin/
+    ├── ibt-probe.rs     timing client
+    └── eval/
+        ├── main.rs      command line and startup
+        ├── config.rs    loads the thresholds
+        ├── config.toml  threshold values
+        ├── windows.rs   finds speak windows
+        ├── score.rs     scores messages
+        ├── baselines.rs builds the three schedules
+        ├── plot.rs      draws lap plots
+        └── file.rs      writes results
+tests/
+├── callouts/            sample messages for each track
+└── scores/              their scores
 ```
 
 ## Results
 
-See [RESULTS.md](RESULTS.md)
+See [RESULTS.md](RESULTS.md) for replay timing and the baseline comparison.
 
 ## License
 

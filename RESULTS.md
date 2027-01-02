@@ -41,6 +41,15 @@ Total time: 1844.37 s at 1x, 461.09 s at 4x. All delays and drift are in ms.
 |    4x |       4 |     3 | 0.331 | 0.294 | 0.773 | 1.004 |  6.874 | -0.454 |
 |    4x |       4 |     4 | 0.402 | 0.352 | 0.981 | 1.091 |  6.857 | -0.175 |
 
+### Missed target: p99 with four clients
+
+In the Okayama run at 1x with four clients, two of the four probes missed the p99 target of 2 ms: probe 1 measured 2.016 ms and probe 2 measured 2.445 ms. The same run also had single-frame delays of up to 85.6 ms. Drift stayed well under the limit, and no frames were lost or reordered.
+
+My best guess at the cause, which I have not tested:
+
+- **The spikes:** short pauses from WSL2 or the Windows host, where the server or a probe is not scheduled for a moment. The server and all four probes share one machine.
+- **The p99 miss:** there is little headroom to begin with. Tokio timers work in steps of about 1 ms, and even the single-client 1x run had a p99 of 1.681 ms. A small extra scheduling delay on some probes is enough to cross 2 ms.
+
 ## Tsukuba
 
 Total time: 898.52 s at 1x, 224.63 s at 4x. All delays and drift are in ms.
@@ -69,3 +78,25 @@ Delay is measured relative to the first frame.
 | p99   | 99% of the frames had this delay or less                                         |
 | Max   | The single worst frame                                                           |
 | Drift | Delay of the last frame; negative means it was relatively earlier than the first |
+
+## Task 2: baseline schedules
+
+Three callouts of 2 s on every complete lap (14 laps on Okayama, 9 on Tsukuba), all scored by the same scorer. Speak windows use Brake below 0.05, absolute LatAccel below 3 m/s² and a minimum length of 1.5 s.
+
+| Track   | Schedule | Placed | Unplaced | Clean callouts | In window | Spill (s) | Overlap (s) | Talk load |
+| ------- | -------- | -----: | -------: | -------------: | --------: | --------: | ----------: | --------: |
+| Okayama | random   |     42 |        0 |       13 of 42 |     43.5% |      47.5 |         1.9 |      4.6% |
+| Okayama | fixed    |     42 |        0 |        1 of 42 |     10.8% |      74.9 |         0.0 |      4.6% |
+| Okayama | greedy   |     42 |        0 |       42 of 42 |    100.0% |       0.0 |         0.0 |      4.6% |
+| Tsukuba | random   |     27 |        0 |        1 of 27 |      7.5% |      50.0 |         2.8 |      7.7% |
+| Tsukuba | fixed    |     27 |        0 |        3 of 27 |     17.2% |      44.7 |         0.0 |      7.7% |
+| Tsukuba | greedy   |     27 |        0 |       27 of 27 |    100.0% |       0.0 |         0.0 |      7.7% |
+
+- **Clean callouts:** callouts spoken fully inside a speak window.
+- **In window:** share of all spoken seconds that fall inside a speak window.
+- **Talk load:** spoken seconds divided by the total time of the scheduled laps.
+- **Lead time:** not reported, because baseline callouts have no `about_dist`.
+
+Greedy ranks above random and fixed on both tracks. Random and fixed do not look at the driving, and their order differs between the two tracks. Random uses one fixed seed, so it is one sample and not an average.
+
+Greedy reaching 100% is expected: it places callouts using the same windows the scorer checks against. This shows that the scorer is consistent, not that the windows are correct. Greedy also places callouts back to back with no gap, which the current metrics do not penalise.
