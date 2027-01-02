@@ -1,0 +1,164 @@
+[
+  {
+    "id": "greedy_lap2_1",
+    "t_start": 257.3333334605849,
+    "duration_s": 2.0,
+    "about_dist": null
+  },
+  {
+    "id": "greedy_lap2_2",
+    "t_start": 263.1833334605796,
+    "duration_s": 2.0,
+    "about_dist": null
+  },
+  {
+    "id": "greedy_lap2_3",
+    "t_start": 265.1833334605796,
+    "duration_s": 2.0,
+    "about_dist": null
+  },
+  {
+    "id": "greedy_lap3_1",
+    "t_start": 311.59837098940625,
+    "duration_s": 2.0,
+    "about_dist": null
+  },
+  {
+    "id": "greedy_lap3_2",
+    "t_start": 338.966666793844,
+    "duration_s": 2.0,
+    "about_dist": null
+  },
+  {
+    "id": "greedy_lap3_3",
+    "t_start": 340.966666793844,
+    "duration_s": 2.0,
+    "about_dist": null
+  },
+  {
+    "id": "greedy_lap4_1",
+    "t_start": 386.2901572330299,
+    "duration_s": 2.0,
+    "about_dist": null
+  },
+  {
+    "id": "greedy_lap4_2",
+    "t_start": 407.43333346044847,
+    "duration_s": 2.0,
+    "about_dist": null
+  },
+  {
+    "id": "greedy_lap4_3",
+    "t_start": 409.43333346044847,
+    "duration_s": 2.0,
+    "about_dist": null
+  },
+  {
+    "id": "greedy_lap5_1",
+    "t_start": 468.5559867330798,
+    "duration_s": 2.0,
+    "about_dist": null
+  },
+  {
+    "id": "greedy_lap5_2",
+    "t_start": 483.0166667937131,
+    "duration_s": 2.0,
+    "about_dist": null
+  },
+  {
+    "id": "greedy_lap5_3",
+    "t_start": 497.30000012703346,
+    "duration_s": 2.0,
+    "about_dist": null
+  },
+  {
+    "id": "greedy_lap6_1",
+    "t_start": 589.816666793616,
+    "duration_s": 2.0,
+    "about_dist": null
+  },
+  {
+    "id": "greedy_lap6_2",
+    "t_start": 591.816666793616,
+    "duration_s": 2.0,
+    "about_dist": null
+  },
+  {
+    "id": "greedy_lap6_3",
+    "t_start": 593.816666793616,
+    "duration_s": 2.0,
+    "about_dist": null
+  },
+  {
+    "id": "greedy_lap7_1",
+    "t_start": 610.2775389950142,
+    "duration_s": 2.0,
+    "about_dist": null
+  },
+  {
+    "id": "greedy_lap7_2",
+    "t_start": 627.216666793582,
+    "duration_s": 2.0,
+    "about_dist": null
+  },
+  {
+    "id": "greedy_lap7_3",
+    "t_start": 629.216666793582,
+    "duration_s": 2.0,
+    "about_dist": null
+  },
+  {
+    "id": "greedy_lap8_1",
+    "t_start": 687.6152070722591,
+    "duration_s": 2.0,
+    "about_dist": null
+  },
+  {
+    "id": "greedy_lap8_2",
+    "t_start": 719.5833334601647,
+    "duration_s": 2.0,
+    "about_dist": null
+  },
+  {
+    "id": "greedy_lap8_3",
+    "t_start": 722.8000001268284,
+    "duration_s": 2.0,
+    "about_dist": null
+  },
+  {
+    "id": "greedy_lap9_1",
+    "t_start": 773.9568598269217,
+    "duration_s": 2.0,
+    "about_dist": null
+  },
+  {
+    "id": "greedy_lap9_2",
+    "t_start": 786.9833334601034,
+    "duration_s": 2.0,
+    "about_dist": null
+  },
+  {
+    "id": "greedy_lap9_3",
+    "t_start": 801.5833334600901,
+    "duration_s": 2.0,
+    "about_dist": null
+  },
+  {
+    "id": "greedy_lap10_1",
+    "t_start": 846.0289851135052,
+    "duration_s": 2.0,
+    "about_dist": null
+  },
+  {
+    "id": "greedy_lap10_2",
+    "t_start": 899.2333334600013,
+    "duration_s": 2.0,
+    "about_dist": null
+  },
+  {
+    "id": "greedy_lap10_3",
+    "t_start": 903.9500001266637,
+    "duration_s": 2.0,
+    "about_dist": null
+  }
+]

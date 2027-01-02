@@ -8,6 +8,7 @@ use ibt_replay::laps::Lap;
 use ibt_replay::parser::Sample;
 
 use crate::Window;
+use crate::baselines::Baseline;
 use crate::plot;
 use crate::score::Report;
 
@@ -48,17 +49,27 @@ fn save_windows(out: &Path, windows: &[Window], laps: &[Lap]) -> Result<()> {
 fn save_plots(out: &Path, samples: &[Sample], laps: &[Lap], windows: &[Window]) -> Result<()> {
     for lap in laps {
         let file = out.join("plots").join(format!("lap_{:02}.svg", lap.number));
-        plot::plot_lap(&file, &samples, lap, &windows)?;
+        plot::plot_lap(&file, samples, lap, windows)?;
     }
 
     Ok(())
 }
 
-fn save_baselines() -> Result<()> {
+fn save_baselines(out: &Path, results: &[Baseline]) -> Result<()> {
+    for b in results {
+        let file = out.join("baselines").join(format!("{}.json", b.name));
+        save_to_file(file, &b.callouts)?;
+    }
+
     Ok(())
 }
 
-fn save_scores() -> Result<()> {
+fn save_scores(out: &Path, results: &[Baseline]) -> Result<()> {
+    for b in results {
+        let file = out.join("scores").join(format!("{}.json", b.name));
+        save_to_file(file, &b.scores)?;
+    }
+
     Ok(())
 }
 
@@ -72,7 +83,8 @@ pub fn save(
     samples: &[Sample],
     laps: &[Lap],
     windows: &[Window],
-    report: Option<Report>,
+    report: &Option<Report>,
+    results: &[Baseline],
 ) -> Result<()> {
     let out = create_dir(path)?;
 
@@ -82,15 +94,15 @@ pub fn save(
     if let Some(report) = report {
         let out = Path::new("tests");
         fs::create_dir_all(out.join("scores"))?;
-        let file = format!("{}.json", track_name(&path)?);
+        let file = format!("{}.json", track_name(path)?);
         fs::write(
             out.join("scores").join(file),
             serde_json::to_string_pretty(&report)?,
         )?;
     }
 
-    save_baselines()?;
-    save_scores()?;
+    save_baselines(&out, results)?;
+    save_scores(&out, results)?;
 
     Ok(())
 }

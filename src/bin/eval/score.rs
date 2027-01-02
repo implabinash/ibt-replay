@@ -10,7 +10,7 @@ use crate::Window;
 
 type Span = (f64, f64);
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 pub struct Callout {
     pub id: String,
     pub t_start: f64,
@@ -148,7 +148,7 @@ fn time_at(dist: f64, lap: &Lap, samples: &[Sample]) -> Option<f64> {
         let crosses = a < dist && dist <= b;
 
         (in_lap && crosses && !is_reset(before, after))
-            .then(|| before.t + (after.t - before.t) * (dist - a) / (b - a))
+            .then_some(before.t + (after.t - before.t) * (dist - a) / (b - a))
     })
 }
 

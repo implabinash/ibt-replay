@@ -1,3 +1,4 @@
+mod baselines;
 mod config;
 mod file;
 mod plot;
@@ -44,7 +45,9 @@ fn main() -> Result<()> {
         None => None,
     };
 
-    file::save(&args.path, &samples, &laps, &windows, report)?;
+    let results = baselines::run(&samples, &laps, &windows)?;
+
+    file::save(&args.path, &samples, &laps, &windows, &report, &results)?;
 
     Ok(())
 }

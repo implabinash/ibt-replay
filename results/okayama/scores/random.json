@@ -1,0 +1,469 @@
+{
+  "unplaced": [],
+  "callout_scores": [
+    {
+      "id": "random_lap1_1",
+      "lap": 1,
+      "in_window_share": 0.0,
+      "spill": 2.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap1_3",
+      "lap": 1,
+      "in_window_share": 0.0,
+      "spill": 2.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap1_2",
+      "lap": 1,
+      "in_window_share": 1.0,
+      "spill": 0.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap2_3",
+      "lap": 2,
+      "in_window_share": 1.0,
+      "spill": 0.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap2_2",
+      "lap": 2,
+      "in_window_share": 1.0,
+      "spill": 0.0,
+      "overlap": 1.9163430860378412,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap2_1",
+      "lap": 2,
+      "in_window_share": 1.0,
+      "spill": 0.0,
+      "overlap": 1.9163430860378412,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap3_2",
+      "lap": 3,
+      "in_window_share": 0.6618522004432634,
+      "spill": 0.6762955991134731,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap3_3",
+      "lap": 3,
+      "in_window_share": 0.0,
+      "spill": 2.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap3_1",
+      "lap": 3,
+      "in_window_share": 1.0,
+      "spill": 0.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap4_1",
+      "lap": 4,
+      "in_window_share": 0.0,
+      "spill": 2.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap4_2",
+      "lap": 4,
+      "in_window_share": 0.0,
+      "spill": 2.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap4_3",
+      "lap": 4,
+      "in_window_share": 0.0,
+      "spill": 2.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap5_2",
+      "lap": 5,
+      "in_window_share": 0.0,
+      "spill": 2.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap5_1",
+      "lap": 5,
+      "in_window_share": 0.0,
+      "spill": 2.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap5_3",
+      "lap": 5,
+      "in_window_share": 0.0,
+      "spill": 2.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap6_3",
+      "lap": 6,
+      "in_window_share": 0.0,
+      "spill": 2.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap6_1",
+      "lap": 6,
+      "in_window_share": 1.0,
+      "spill": 0.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap6_2",
+      "lap": 6,
+      "in_window_share": 0.0,
+      "spill": 2.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap7_1",
+      "lap": 7,
+      "in_window_share": 1.0,
+      "spill": 0.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap7_2",
+      "lap": 7,
+      "in_window_share": 0.48982451848337405,
+      "spill": 1.020350963033252,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap7_3",
+      "lap": 7,
+      "in_window_share": 1.0,
+      "spill": 0.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap8_2",
+      "lap": 8,
+      "in_window_share": 0.0,
+      "spill": 2.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap8_3",
+      "lap": 8,
+      "in_window_share": 0.0,
+      "spill": 2.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap8_1",
+      "lap": 8,
+      "in_window_share": 0.0,
+      "spill": 2.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap9_1",
+      "lap": 9,
+      "in_window_share": 1.0,
+      "spill": 0.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap9_2",
+      "lap": 9,
+      "in_window_share": 1.0,
+      "spill": 0.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap9_3",
+      "lap": 9,
+      "in_window_share": 0.8459965118602213,
+      "spill": 0.3080069762795574,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap10_2",
+      "lap": 10,
+      "in_window_share": 0.620499036631486,
+      "spill": 0.759001926737028,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap10_3",
+      "lap": 10,
+      "in_window_share": 0.0,
+      "spill": 2.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap10_1",
+      "lap": 10,
+      "in_window_share": 0.0,
+      "spill": 2.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap11_1",
+      "lap": 11,
+      "in_window_share": 1.0,
+      "spill": 0.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap11_2",
+      "lap": 11,
+      "in_window_share": 0.6583333333336441,
+      "spill": 0.6833333333327118,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap11_3",
+      "lap": 11,
+      "in_window_share": 0.4414352679168587,
+      "spill": 1.1171294641662826,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap12_3",
+      "lap": 12,
+      "in_window_share": 0.0,
+      "spill": 2.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap12_1",
+      "lap": 12,
+      "in_window_share": 0.0,
+      "spill": 2.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap12_2",
+      "lap": 12,
+      "in_window_share": 1.0,
+      "spill": 0.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap13_1",
+      "lap": 13,
+      "in_window_share": 1.0,
+      "spill": 0.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap13_2",
+      "lap": 13,
+      "in_window_share": 0.9513231564554872,
+      "spill": 0.0973536870890257,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap13_3",
+      "lap": 13,
+      "in_window_share": 0.602441807292621,
+      "spill": 0.795116385414758,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap14_2",
+      "lap": 14,
+      "in_window_share": 0.0,
+      "spill": 2.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap14_1",
+      "lap": 14,
+      "in_window_share": 0.0,
+      "spill": 2.0,
+      "overlap": 0.0,
+      "lead_time": null
+    },
+    {
+      "id": "random_lap14_3",
+      "lap": 14,
+      "in_window_share": 0.0,
+      "spill": 2.0,
+      "overlap": 0.0,
+      "lead_time": null
+    }
+  ],
+  "lap_scores": [
+    {
+      "lap": 1,
+      "callouts": 3,
+      "in_window_share": 0.33333333333333337,
+      "spill": 4.0,
+      "overlap": 0.0,
+      "worst_lead_time": null,
+      "talk_load": 0.04640357047486973
+    },
+    {
+      "lap": 2,
+      "callouts": 3,
+      "in_window_share": 1.0,
+      "spill": 0.0,
+      "overlap": 1.9163430860378412,
+      "worst_lead_time": null,
+      "talk_load": 0.05029302880637945
+    },
+    {
+      "lap": 3,
+      "callouts": 3,
+      "in_window_share": 0.5539507334810878,
+      "spill": 2.676295599113473,
+      "overlap": 0.0,
+      "worst_lead_time": null,
+      "talk_load": 0.05174669952610766
+    },
+    {
+      "lap": 4,
+      "callouts": 3,
+      "in_window_share": 0.0,
+      "spill": 6.0,
+      "overlap": 0.0,
+      "worst_lead_time": null,
+      "talk_load": 0.05150748655568515
+    },
+    {
+      "lap": 5,
+      "callouts": 3,
+      "in_window_share": 0.0,
+      "spill": 6.0,
+      "overlap": 0.0,
+      "worst_lead_time": null,
+      "talk_load": 0.050851625522068546
+    },
+    {
+      "lap": 6,
+      "callouts": 3,
+      "in_window_share": 0.33333333333333337,
+      "spill": 4.0,
+      "overlap": 0.0,
+      "worst_lead_time": null,
+      "talk_load": 0.0482981114992276
+    },
+    {
+      "lap": 7,
+      "callouts": 3,
+      "in_window_share": 0.8299415061611247,
+      "spill": 1.020350963033252,
+      "overlap": 0.0,
+      "worst_lead_time": null,
+      "talk_load": 0.04552687668162411
+    },
+    {
+      "lap": 8,
+      "callouts": 3,
+      "in_window_share": 0.0,
+      "spill": 6.0,
+      "overlap": 0.0,
+      "worst_lead_time": null,
+      "talk_load": 0.04892147483743675
+    },
+    {
+      "lap": 9,
+      "callouts": 3,
+      "in_window_share": 0.9486655039534071,
+      "spill": 0.3080069762795574,
+      "overlap": 0.0,
+      "worst_lead_time": null,
+      "talk_load": 0.03009243311968852
+    },
+    {
+      "lap": 10,
+      "callouts": 3,
+      "in_window_share": 0.20683301221049533,
+      "spill": 4.759001926737028,
+      "overlap": 0.0,
+      "worst_lead_time": null,
+      "talk_load": 0.043523784320239046
+    },
+    {
+      "lap": 11,
+      "callouts": 3,
+      "in_window_share": 0.6999228670835009,
+      "spill": 1.8004627974989944,
+      "overlap": 0.0,
+      "worst_lead_time": null,
+      "talk_load": 0.047973099935032015
+    },
+    {
+      "lap": 12,
+      "callouts": 3,
+      "in_window_share": 0.33333333333333337,
+      "spill": 4.0,
+      "overlap": 0.0,
+      "worst_lead_time": null,
+      "talk_load": 0.046286093078054494
+    },
+    {
+      "lap": 13,
+      "callouts": 3,
+      "in_window_share": 0.851254987916036,
+      "spill": 0.8924700725037837,
+      "overlap": 0.0,
+      "worst_lead_time": null,
+      "talk_load": 0.048613387560413654
+    },
+    {
+      "lap": 14,
+      "callouts": 3,
+      "in_window_share": 0.0,
+      "spill": 6.0,
+      "overlap": 0.0,
+      "worst_lead_time": null,
+      "talk_load": 0.0499536310018541
+    }
+  ]
+}
